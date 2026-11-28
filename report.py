@@ -3,7 +3,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Tabl
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
-m=json.load(open('results/metrics.json')); styles=getSampleStyleSheet(); body=styles['BodyText']; body.leading=15
+m=json.load(open('results/metrics.json')); styles=getSampleStyleSheet(); body=styles['BodyText']; body.leading=15; styles['Heading1'].textColor=colors.HexColor('#592080'); styles['Title'].textColor=colors.HexColor('#592080')
 story=[]
 def p(s): story.append(Paragraph(s,body)); story.append(Spacer(1,9))
 def h(s):
@@ -31,7 +31,7 @@ p('Precision is TP/(TP+FP), recall is TP/(TP+FN), and F1 is their harmonic mean.
 h('Results and analysis')
 rows=[['Model','Threshold','Precision','Recall','F1','Avg. precision','ROC AUC']]
 for name,r in m['results'].items(): rows.append([name]+[f'{r[k]:.3f}' for k in ['threshold','precision','recall','f1','average_precision','roc_auc']])
-t=Table(rows,repeatRows=1,colWidths=[125,54,55,48,40,78,55]); t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#dce8ef')),('GRID',(0,0),(-1,-1),.4,colors.grey),('FONTSIZE',(0,0),(-1,-1),8),('VALIGN',(0,0),(-1,-1),'MIDDLE'),('BOTTOMPADDING',(0,0),(-1,-1),7)])); story.append(t); story.append(Spacer(1,12))
+t=Table(rows,repeatRows=1,colWidths=[125,54,55,48,40,78,55]); t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#eee4f5')),('GRID',(0,0),(-1,-1),.4,colors.grey),('FONTSIZE',(0,0),(-1,-1),8),('VALIGN',(0,0),(-1,-1),'MIDDLE'),('BOTTOMPADDING',(0,0),(-1,-1),7)])); story.append(t); story.append(Spacer(1,12))
 img('results/comparison.png',6,3.4)
 img('results/precision_recall.png',6,3.85)
 p('The dashed line shows test-set prevalence, the expected precision of a random ranking. Gradient boosting remains more precise over much of the recall range. Its average precision of 0.754 is far above the 0.0039 prevalence baseline. These test results have already been inspected during project development, so they should be treated as exploratory rather than as an untouched final estimate. An independent future dataset would be needed for a final unbiased assessment.')
@@ -39,7 +39,7 @@ p('Confusion matrix counts below are ordered by actual class and predicted outco
 cmrows=[['Model','True negatives','False positives','False negatives','True positives']]
 for name,r in m['results'].items():
     (tn,fp),(fn,tp)=r['confusion_matrix']; cmrows.append([name,f'{tn:,}',f'{fp:,}',f'{fn:,}',f'{tp:,}'])
-t=Table(cmrows,colWidths=[125,90,90,90,90]); t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#dce8ef')),('GRID',(0,0),(-1,-1),.4,colors.grey),('FONTSIZE',(0,0),(-1,-1),8),('BOTTOMPADDING',(0,0),(-1,-1),7)])); story.append(t); story.append(Spacer(1,12))
+t=Table(cmrows,colWidths=[125,90,90,90,90]); t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#eee4f5')),('GRID',(0,0),(-1,-1),.4,colors.grey),('FONTSIZE',(0,0),(-1,-1),8),('BOTTOMPADDING',(0,0),(-1,-1),7)])); story.append(t); story.append(Spacer(1,12))
 p('At the selected thresholds, logistic regression identified 1,432 fraud cases, missed 713, and generated 5,932 false alerts. Gradient boosting identified 1,634, missed 511, and generated 401 false alerts. Gradient boosting improved both precision and recall here, consistent with nonlinear patterns being useful. Despite similar ROC AUC values, average precision differs greatly; precision-recall measures are especially informative for rare events (Saito and Rehmsmeier). The lower fraud rate in the test set also affects precision.')
 p('These results depend on one validation split and a simulated dataset. The provided test period differs from the training period, but repeated customers or merchants may appear across splits; thus this is not a test of performance on entirely new customers. A random validation split may be optimistic for a time-dependent task. Future work should evaluate stability across multiple periods and groups, consider investigation costs, and assess performance on real data before deployment.')
 h('Validation over time')
