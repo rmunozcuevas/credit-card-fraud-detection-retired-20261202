@@ -11,7 +11,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.metrics import average_precision_score, roc_auc_score, precision_recall_fscore_support, confusion_matrix
+from sklearn.metrics import average_precision_score, roc_auc_score, precision_recall_fscore_support, confusion_matrix, precision_recall_curve
 from sklearn.model_selection import train_test_split
 
 OUT = Path('results'); OUT.mkdir(exist_ok=True)
@@ -32,6 +32,7 @@ num=list(X.select_dtypes(include='number').columns); cat=['category','gender']
 prep=ColumnTransformer([('num',Pipeline([('impute',SimpleImputer(strategy='median')),('scale',StandardScaler())]),num),('cat',OneHotEncoder(handle_unknown='ignore'),cat)], sparse_threshold=0)
 models={'Logistic regression':LogisticRegression(max_iter=300, class_weight='balanced',random_state=42), 'Gradient boosting':HistGradientBoostingClassifier(max_iter=150, max_leaf_nodes=31, learning_rate=.1, random_state=42)}
 results={}
+curves={}
 for name,model in models.items():
     pipe=Pipeline([('preprocess',prep),('model',model)])
     pipe.fit(Xtr,ytr)
@@ -41,6 +42,8 @@ for name,model in models.items():
     f1=[precision_recall_fscore_support(yval,pv>=t,average='binary',zero_division=0)[2] for t in thresholds]
     threshold=float(thresholds[np.argmax(f1)])
     p=pipe.predict_proba(Xt)[:,1]; pred=p>=threshold
+    pr, rc, _ = precision_recall_curve(yt, p)
+    curves[name] = (rc, pr)
     precision,recall,fscore,_=precision_recall_fscore_support(yt,pred,average='binary',zero_division=0)
     results[name]={'threshold':threshold,'precision':precision,'recall':recall,'f1':fscore,'average_precision':average_precision_score(yt,p),'roc_auc':roc_auc_score(yt,p),'confusion_matrix':confusion_matrix(yt,pred).tolist()}
     print(name,results[name],flush=True)
@@ -52,3 +55,10 @@ ax[1].set_xlabel('log(1 + amount)'); ax[1].set_ylabel('Density'); ax[1].set_titl
 fig,ax=plt.subplots(figsize=(7,4)); names=list(results); x=np.arange(len(names)); width=.24
 for j,m in enumerate(['precision','recall','f1']): ax.bar(x+(j-1)*width,[results[n][m] for n in names],width,label=m.title())
 ax.set_xticks(x,names); ax.set_ylim(0,1); ax.set_ylabel('Score'); ax.set_title('Held-out test performance'); ax.legend(); fig.tight_layout(); fig.savefig(OUT/'comparison.png',dpi=160)
+
+fig, ax = plt.subplots(figsize=(7, 4.5))
+for name, (recall, precision) in curves.items():
+    ax.plot(recall, precision, label=f"{name} (AP={results[name]['average_precision']:.3f})")
+ax.axhline(yt.mean(), color='gray', linestyle='--', label=f'Random ranking ({yt.mean():.4f})')
+ax.set(xlabel='Recall', ylabel='Precision', title='Precision-recall curves on the provided test set', xlim=(0,1), ylim=(0,1))
+ax.legend(); fig.tight_layout(); fig.savefig(OUT/'precision_recall.png', dpi=160); plt.close(fig)
