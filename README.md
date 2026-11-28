@@ -1,11 +1,22 @@
 # Credit Card Fraud Detection
 
-A comparative machine learning study using the Kaggle Credit Card Fraud Detection dataset by Kaushal Nandania. Place `train.csv` and `test.csv` in this directory, install numpy, pandas, matplotlib, seaborn, scikit-learn and reportlab, and run `python analysis.py` followed by `python report.py`. The data files are excluded from Git because of their size.
+This project compares logistic regression and histogram gradient boosting on simulated credit card transactions. The [dataset by Kaushal Nandaniya](https://www.kaggle.com/datasets/kaushalnandania/credit-card-fraud-detection) contains `train.csv` and `test.csv`. Download both files into this directory; they are excluded from Git because of their size.
 
-The supplied test set is held out throughout model development. Random seed: 42. Results are generated locally in `results/`.
+## Reproduce
+
+Use Python 3.13 and install dependencies with `python -m pip install -r requirements.txt`. Run these commands from this directory:
+
+```sh
+python explore.py
+python analysis.py
+python temporal.py
+python report.py
+```
+
+The analysis was run with Python 3.13.9, NumPy 2.3.5, pandas 2.3.3, scikit-learn 1.7.2 and Matplotlib 3.10.6. Report generation also requires ReportLab. Results may differ with other versions. The data and processing require substantial memory.
 
 ## Evaluation
 
-The provided training set is split into fitting and stratified validation subsets. Each threshold maximizes validation F1 over 0.01 through 0.99. The provided test set is used for comparison, and its results have been inspected during development; treat them as exploratory. A separate future dataset is needed for an independent final assessment. The dataset is simulated and should not be used as evidence of production readiness.
+The primary experiment uses a stratified 80/20 split of the provided training data. Thresholds maximize validation F1 on a grid from 0.01 to 0.99. The separately supplied test file is evaluated for comparison; its results were inspected during development and are exploratory. A separate future dataset is needed for an independent final assessment. `temporal.py` compares random and chronological validation on training data only, using the same gradient boosting settings. The dataset is simulated and is not evidence of production readiness.
 
-`results/metrics.json` contains scores and confusion matrices in `[[TN, FP], [FN, TP]]` order. The plots summarize class imbalance, transaction amounts, threshold-specific performance and precision-recall curves. Generated outputs may vary slightly with library versions. Install dependencies with `pip install -r requirements.txt`.
+`results/metrics.json` contains scores and confusion matrices in `[[TN, FP], [FN, TP]]` order. Grouped summaries, figures and the validation comparison are also in `results/`. The PDF includes the interpretation, limitations and references.
