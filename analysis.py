@@ -5,6 +5,7 @@ import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+plt.rcParams['axes.prop_cycle'] = plt.cycler(color=['#17121c', '#7b2cbf', '#ad75d4'])
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.impute import SimpleImputer
@@ -49,7 +50,7 @@ for name,model in models.items():
     print(name,results[name],flush=True)
 summary={'train_rows':len(train),'test_rows':len(test),'train_fraud':int(y.sum()),'test_fraud':int(yt.sum()),'train_rate':float(y.mean()),'test_rate':float(yt.mean()),'missing_train':int(train.isna().sum().sum()),'results':results}
 (OUT/'metrics.json').write_text(json.dumps(summary,indent=2))
-fig,ax=plt.subplots(1,2,figsize=(10,4)); ax[0].bar(['Legitimate','Fraud'],[len(y)-y.sum(),y.sum()],color=['steelblue','coral']); ax[0].set_yscale('log'); ax[0].set_title('Training class counts (log scale)'); ax[0].set_ylabel('Transactions')
+fig,ax=plt.subplots(1,2,figsize=(10,4)); ax[0].bar(['Legitimate','Fraud'],[len(y)-y.sum(),y.sum()],color=['#17121c','#7b2cbf']); ax[0].set_yscale('log'); ax[0].set_title('Training class counts (log scale)'); ax[0].set_ylabel('Transactions')
 for label,mask in [('Legitimate',y==0),('Fraud',y==1)]: ax[1].hist(np.log1p(train.loc[mask,'amt']),bins=40,density=True,alpha=.5,label=label)
 ax[1].set_xlabel('log(1 + amount)'); ax[1].set_ylabel('Density'); ax[1].set_title('Amount distribution'); ax[1].legend(); fig.tight_layout(); fig.savefig(OUT/'exploration.png',dpi=160); plt.close(fig)
 fig,ax=plt.subplots(figsize=(7,4)); names=list(results); x=np.arange(len(names)); width=.24
@@ -59,6 +60,6 @@ ax.set_xticks(x,names); ax.set_ylim(0,1); ax.set_ylabel('Score'); ax.set_title('
 fig, ax = plt.subplots(figsize=(7, 4.5))
 for name, (recall, precision) in curves.items():
     ax.plot(recall, precision, label=f"{name} (AP={results[name]['average_precision']:.3f})")
-ax.axhline(yt.mean(), color='gray', linestyle='--', label=f'Random ranking ({yt.mean():.4f})')
+ax.axhline(yt.mean(), color='#777078', linestyle='--', label=f'Random ranking ({yt.mean():.4f})')
 ax.set(xlabel='Recall', ylabel='Precision', title='Precision-recall curves on the provided test set', xlim=(0,1), ylim=(0,1))
 ax.legend(); fig.tight_layout(); fig.savefig(OUT/'precision_recall.png', dpi=160); plt.close(fig)
