@@ -1,0 +1,24 @@
+{
+  "random": {
+    "fit_count": 1037340,
+    "validation_count": 259335,
+    "validation_fraud_rate": 0.005787880540613492,
+    "average_precision": 0.8102049199724235,
+    "roc_auc": 0.9332653153338615,
+    "fit_start": "2019-01-01 00:00:18",
+    "fit_end": "2020-06-21 12:13:37",
+    "validation_start": "2019-01-01 00:05:18",
+    "validation_end": "2020-06-21 12:12:08"
+  },
+  "chronological": {
+    "fit_count": 1037340,
+    "validation_count": 259335,
+    "validation_fraud_rate": 0.005930553145545337,
+    "average_precision": 0.8305439419023166,
+    "roc_auc": 0.9699468780420083,
+    "fit_start": "2019-01-01 00:00:18",
+    "fit_end": "2020-03-06 07:15:17",
+    "validation_start": "2020-03-06 07:16:43",
+    "validation_end": "2020-06-21 12:13:37"
+  }
+}
