@@ -40,6 +40,6 @@ p('Nandaniya, Kaushal. “Credit Card Fraud Detection.” <i>Kaggle</i>, https:/
 p('Pedregosa, Fabian, et al. “Scikit-learn: Machine Learning in Python.” <i>Journal of Machine Learning Research</i>, vol. 12, 2011, pp. 2825-2830. https://jmlr.org/papers/v12/pedregosa11a.html.')
 p('Saito, Takaya, and Marc Rehmsmeier. “The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets.” <i>PLOS ONE</i>, vol. 10, no. 3, 2015, e0118432. https://doi.org/10.1371/journal.pone.0118432.')
 h('Acknowledgment and source code')
-p('OpenAI ChatGPT assisted with code, analysis and drafting. The dataset and scikit-learn tools are credited above. The source code is in the accompanying project repository; a public GitHub URL must be added after the repository is published.')
+p('OpenAI ChatGPT assisted with code, analysis and drafting. The dataset and scikit-learn tools are credited above. Source code: https://github.com/rmunozcuevas/credit-card-fraud-detection.')
 def footer(c,doc): c.setFont('Helvetica',8); c.drawRightString(7.8*inch,.45*inch,str(doc.page))
 SimpleDocTemplate('Fraud_Detection_Report.pdf',pagesize=(612,792),rightMargin=54,leftMargin=54,topMargin=50,bottomMargin=50).build(story,onFirstPage=footer,onLaterPages=footer)
