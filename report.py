@@ -6,7 +6,9 @@ from reportlab.lib.units import inch
 m=json.load(open('results/metrics.json')); styles=getSampleStyleSheet(); body=styles['BodyText']; body.leading=15
 story=[]
 def p(s): story.append(Paragraph(s,body)); story.append(Spacer(1,9))
-def h(s): story.append(Paragraph(s,styles['Heading1']))
+def h(s):
+    if s == 'Works Cited': story.append(PageBreak())
+    story.append(Paragraph(s,styles['Heading1']))
 def img(path,w=6.5,h=2.6): story.append(Image(path,width=w*inch,height=h*inch)); story.append(Spacer(1,8))
 story += [Spacer(1,2*inch),Paragraph('Detecting Credit Card Fraud with Machine Learning',styles['Title']),Spacer(1,.4*inch),Paragraph('Raymundo Munoz Cuevas',styles['Heading2']),Paragraph('ITCS 3156 - Introduction to Machine Learning',body),Paragraph('November 2026',body),PageBreak()]
 h('Introduction')
