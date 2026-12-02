@@ -1,0 +1,71 @@
+{
+  "name": "Fraud report | time pattern template",
+  "nodes": [
+    {
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {},
+      "id": "23689ae6-a4b1-4ac3-b31d-0128c9bc652c"
+    },
+    {
+      "name": "Report fields and layout",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{\"fields\": {\"author\": \"Raymundo Munoz Cuevas\", \"title\": \"When fraud clusters after dark\", \"opening\": \"Almost as many purchases occurred at 9 p.m. as at 10 p.m. The number labeled fraudulent jumped from 74 to 1,931 in that hour.\", \"section\": \"Two hours of training data\", \"question\": \"Dividing cases by purchases lets us compare hours with different transaction volumes.\", \"caption\": \"Table 1. Purchases grouped by starting hour across the training period\", \"rows\": [[\"9 p.m.\", 65533, 74, \"0.11%\"], [\"10 p.m.\", 66982, 1931, \"2.88%\"]], \"reading\": \"At 10 p.m., about 97 of every 100 purchases were still legitimate. Flagging the whole hour would send 65,051 legitimate purchases for review.\", \"limit_title\": \"Does the pattern survive a date split?\", \"limit\": \"These hours pool purchases across the training period. Repeating the calculation by month would show whether the jump recurs or comes mainly from a few dates.\"}, \"layout\": \"<article><header><p class=\\\"byline\\\">{{author}} \\u00b7 ITCS 3156</p><h1>{{title}}</h1><p>{{opening}}</p></header><section><h2>{{section}}</h2><p>{{question}}</p><table><caption>{{caption}}</caption><thead><tr><th>Hour</th><th>Purchases</th><th>Fraud cases</th><th>Fraud rate</th></tr></thead><tbody>{{rows}}</tbody></table><p>{{reading}}</p><h2>{{limit_title}}</h2><p>{{limit}}</p></section></article>\", \"css\": \"body{margin:0;color:#23211d;background:#f7f5ef;font:18px/1.6 Georgia,serif}article{max-width:760px;margin:4rem auto;padding:2rem;background:white;border-top:4px solid #70442e}h1{font-size:2.3em;line-height:1.1}h2{font-size:1.4em;margin-top:1.8em}.byline,caption,th{font:600 .85em system-ui,sans-serif}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}caption{text-align:left;margin:1em 0}th,td{padding:.6em;text-align:right;border-bottom:1px solid #ccc}th:first-child,td:first-child{text-align:left}@media print{article{margin:0;border:0}body{background:white}}\"}}];"
+      },
+      "id": "134090f7-0682-4ffc-9c7e-cb5a2942ab5e"
+    },
+    {
+      "name": "Render report preview",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');\nconst {fields, layout, css} = $input.first().json;\nconst rows = fields.rows.map(row => '<tr>'+row.map(v => '<td>'+escape(typeof v==='number'?v.toLocaleString('en-US'):v)+'</td>').join('')+'</tr>').join('');\nconst content = layout.replace(/{{(\\w+)}}/g, (_, key) => key==='rows'?rows:escape(fields[key]));\nreturn [{json:{html:'<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>'+escape(fields.title)+'</title><style>'+css+'</style>'+content+'</html>'}}];"
+      },
+      "id": "21c3bb90-d068-4509-a5d4-c09068083e74"
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Report fields and layout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report fields and layout": {
+      "main": [
+        [
+          {
+            "node": "Render report preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "id": "time-pattern"
+}
